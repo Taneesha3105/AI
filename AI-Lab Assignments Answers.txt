@@ -1,0 +1,4472 @@
+AI-Lab Assignments Answers
+
+1.  Implement non-AI and AI technique to design any two-player game.
+Game: Tic Tac Toe
+
+Non-AI Technique for Two Player Game – Tic Tac Toe
+import java.util.Scanner;
+
+public class TicTacToeNonAI
+{
+    static char[][] board =
+    {
+        {'1', '2', '3'},
+        {'4', '5', '6'},
+        {'7', '8', '9'}
+    };
+
+    static Scanner sc = new Scanner(System.in);
+
+    public static void main(String[] args)
+    {
+        char player = 'X';
+        int moves = 0;
+        boolean gameOver = false;
+
+        while (!gameOver)
+        {
+            printBoard();
+
+            System.out.print("Player " + player + ", enter position (1-9): ");
+            int pos = sc.nextInt();
+
+            if (placeMark(pos, player))
+            {
+                moves++;
+
+                if (checkWinner(player))
+                {
+                    printBoard();
+                    System.out.println("Player " + player + " wins!");
+                    gameOver = true;
+                }
+                else if (moves == 9)
+                {
+                    printBoard();
+                    System.out.println("Game Draw!");
+                    gameOver = true;
+                }
+                else
+                {
+                    player = (player == 'X') ? 'O' : 'X';
+                }
+            }
+            else
+            {
+                System.out.println("Invalid move! Try again.");
+            }
+        }
+    }
+
+    static void printBoard()
+    {
+        System.out.println();
+
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                System.out.print(board[i][j] + " ");
+            }
+            System.out.println();
+        }
+
+        System.out.println();
+    }
+
+    static boolean placeMark(int pos, char mark)
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                if (board[i][j] == (char)(pos + '0'))
+                {
+                    board[i][j] = mark;
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    static boolean checkWinner(char mark)
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            if (board[i][0] == mark &&
+                board[i][1] == mark &&
+                board[i][2] == mark)
+            {
+                return true;
+            }
+
+            if (board[0][i] == mark &&
+                board[1][i] == mark &&
+                board[2][i] == mark)
+            {
+                return true;
+            }
+        }
+
+        if (board[0][0] == mark &&
+            board[1][1] == mark &&
+            board[2][2] == mark)
+        {
+            return true;
+        }
+
+        if (board[0][2] == mark &&
+            board[1][1] == mark &&
+            board[2][0] == mark)
+        {
+            return true;
+        }
+
+        return false;
+    }
+}
+________________________________________
+Sample Output
+1 2 3
+4 5 6
+7 8 9
+
+Player X, enter position (1-9): 1
+
+X 2 3
+4 5 6
+7 8 9
+
+Player O, enter position (1-9): 5
+
+X 2 3
+4 O 6
+7 8 9
+
+Player X, enter position (1-9): 2
+
+X X 3
+4 O 6
+7 8 9
+
+Player O, enter position (1-9): 8
+
+X X 3
+4 O 6
+7 O 9
+
+Player X, enter position (1-9): 3
+
+X X X
+4 O 6
+7 O 9
+
+Player X wins!
+
+AI Technique for Two Player Game – Tic Tac Toe using Minimax Algorithm
+import java.util.Scanner;
+
+public class TicTacToeAI
+{
+    static char[][] board =
+    {
+        {' ', ' ', ' '},
+        {' ', ' ', ' '},
+        {' ', ' ', ' '}
+    };
+
+    static Scanner sc = new Scanner(System.in);
+
+    public static void main(String[] args)
+    {
+        System.out.println("Tic Tac Toe");
+        System.out.println("You are X");
+        System.out.println("Computer is O");
+
+        while (true)
+        {
+            printBoard();
+
+            playerMove();
+
+            if (checkWinner('X'))
+            {
+                printBoard();
+                System.out.println("You win!");
+                break;
+            }
+
+            if (isBoardFull())
+            {
+                printBoard();
+                System.out.println("Game Draw!");
+                break;
+            }
+
+            computerMove();
+
+            if (checkWinner('O'))
+            {
+                printBoard();
+                System.out.println("Computer wins!");
+                break;
+            }
+
+            if (isBoardFull())
+            {
+                printBoard();
+                System.out.println("Game Draw!");
+                break;
+            }
+        }
+    }
+
+    static void printBoard()
+    {
+        System.out.println();
+
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                System.out.print(board[i][j]);
+
+                if (j < 2)
+                {
+                    System.out.print(" | ");
+                }
+            }
+
+            System.out.println();
+
+            if (i < 2)
+            {
+                System.out.println("--+---+--");
+            }
+        }
+
+        System.out.println();
+    }
+
+    static void playerMove()
+    {
+        int row, col;
+
+        while (true)
+        {
+            System.out.print("Enter row and column (0-2): ");
+            row = sc.nextInt();
+            col = sc.nextInt();
+
+            if (board[row][col] == ' ')
+            {
+                board[row][col] = 'X';
+                break;
+            }
+            else
+            {
+                System.out.println("Cell already occupied!");
+            }
+        }
+    }
+
+    static void computerMove()
+    {
+        int bestScore = Integer.MIN_VALUE;
+        int bestRow = 0;
+        int bestCol = 0;
+
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                if (board[i][j] == ' ')
+                {
+                    board[i][j] = 'O';
+
+                    int score = minimax(false);
+
+                    board[i][j] = ' ';
+
+                    if (score > bestScore)
+                    {
+                        bestScore = score;
+                        bestRow = i;
+                        bestCol = j;
+                    }
+                }
+            }
+        }
+
+        board[bestRow][bestCol] = 'O';
+
+        System.out.println("Computer played at: " + bestRow + " " + bestCol);
+    }
+
+    static int minimax(boolean isMaximizing)
+    {
+        if (checkWinner('O'))
+        {
+            return 1;
+        }
+
+        if (checkWinner('X'))
+        {
+            return -1;
+        }
+
+        if (isBoardFull())
+        {
+            return 0;
+        }
+
+        if (isMaximizing)
+        {
+            int bestScore = Integer.MIN_VALUE;
+
+            for (int i = 0; i < 3; i++)
+            {
+                for (int j = 0; j < 3; j++)
+                {
+                    if (board[i][j] == ' ')
+                    {
+                        board[i][j] = 'O';
+
+                        int score = minimax(false);
+
+                        board[i][j] = ' ';
+
+                        bestScore = Math.max(score, bestScore);
+                    }
+                }
+            }
+
+            return bestScore;
+        }
+        else
+        {
+            int bestScore = Integer.MAX_VALUE;
+
+            for (int i = 0; i < 3; i++)
+            {
+                for (int j = 0; j < 3; j++)
+                {
+                    if (board[i][j] == ' ')
+                    {
+                        board[i][j] = 'X';
+
+                        int score = minimax(true);
+
+                        board[i][j] = ' ';
+
+                        bestScore = Math.min(score, bestScore);
+                    }
+                }
+            }
+
+            return bestScore;
+        }
+    }
+
+    static boolean checkWinner(char player)
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            if (board[i][0] == player &&
+                board[i][1] == player &&
+                board[i][2] == player)
+            {
+                return true;
+            }
+
+            if (board[0][i] == player &&
+                board[1][i] == player &&
+                board[2][i] == player)
+            {
+                return true;
+            }
+        }
+
+        if (board[0][0] == player &&
+            board[1][1] == player &&
+            board[2][2] == player)
+        {
+            return true;
+        }
+
+        if (board[0][2] == player &&
+            board[1][1] == player &&
+            board[2][0] == player)
+        {
+            return true;
+        }
+
+        return false;
+    }
+
+    static boolean isBoardFull()
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                if (board[i][j] == ' ')
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+}
+________________________________________
+Sample Output
+Tic Tac Toe
+You are X
+Computer is O
+
+  |   |  
+--+---+--
+  |   |  
+--+---+--
+  |   |  
+
+Enter row and column (0-2): 0 0
+
+X |   |  
+--+---+--
+  |   |  
+--+---+--
+  |   |  
+
+Computer played at: 1 1
+
+X |   |  
+--+---+--
+  | O |  
+--+---+--
+  |   |  
+
+Enter row and column (0-2): 0 1
+
+X | X |  
+--+---+--
+  | O |  
+--+---+--
+  |   |  
+
+Computer played at: 0 2
+
+
+2. Implement Breadth First Search to solve Water-Jar problem
+import java.util.*;
+
+class State
+{
+    int jug1, jug2;
+
+    State(int jug1, int jug2)
+    {
+        this.jug1 = jug1;
+        this.jug2 = jug2;
+    }
+}
+
+public class WaterJugBFS
+{
+    static int jug1Capacity, jug2Capacity, target;
+
+    public static void main(String[] args)
+    {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter capacity of Jug 1: ");
+        jug1Capacity = sc.nextInt();
+
+        System.out.print("Enter capacity of Jug 2: ");
+        jug2Capacity = sc.nextInt();
+
+        System.out.print("Enter target amount: ");
+        target = sc.nextInt();
+
+        bfs();
+    }
+
+    static void bfs()
+    {
+        Queue<State> queue = new LinkedList<>();
+        Set<String> visited = new HashSet<>();
+
+        queue.add(new State(0, 0));
+
+        while (!queue.isEmpty())
+        {
+            State current = queue.poll();
+
+            int x = current.jug1;
+            int y = current.jug2;
+
+            if (visited.contains(x + "," + y))
+            {
+                continue;
+            }
+
+            visited.add(x + "," + y);
+
+            System.out.println("(" + x + ", " + y + ")");
+
+            if (x == target || y == target)
+            {
+                System.out.println("Target reached!");
+                return;
+            }
+
+            // Fill Jug 1
+            queue.add(new State(jug1Capacity, y));
+
+            // Fill Jug 2
+            queue.add(new State(x, jug2Capacity));
+
+            // Empty Jug 1
+            queue.add(new State(0, y));
+
+            // Empty Jug 2
+            queue.add(new State(x, 0));
+
+            // Pour Jug 1 -> Jug 2
+            int pourToJug2 = Math.min(x, jug2Capacity - y);
+            queue.add(new State(x - pourToJug2, y + pourToJug2));
+
+            // Pour Jug 2 -> Jug 1
+            int pourToJug1 = Math.min(y, jug1Capacity - x);
+            queue.add(new State(x + pourToJug1, y - pourToJug1));
+        }
+
+        System.out.println("No solution found.");
+    }
+}
+Sample Input
+Enter capacity of Jug 1: 4
+Enter capacity of Jug 2: 3
+Enter target amount: 2
+________________________________________
+Sample Output
+(0, 0)
+(4, 0)
+(0, 3)
+(4, 3)
+(1, 3)
+(3, 0)
+(1, 0)
+(3, 3)
+(0, 1)
+(4, 2)
+
+Target reached!
+
+3.	Implement Breadth First Search to solve 8-Puzzle problem.
+import java.util.*;
+
+class PuzzleState
+{
+    int[][] board;
+    int x, y;
+    int level;
+
+    PuzzleState(int[][] board, int x, int y, int level)
+    {
+        this.board = new int[3][3];
+
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                this.board[i][j] = board[i][j];
+            }
+        }
+
+        this.x = x;
+        this.y = y;
+        this.level = level;
+    }
+}
+
+public class EightPuzzleBFS
+{
+    static int[][] goal =
+    {
+        {1, 2, 3},
+        {4, 5, 6},
+        {7, 8, 0}
+    };
+
+    static int[] row = {-1, 1, 0, 0};
+    static int[] col = {0, 0, -1, 1};
+
+    public static void main(String[] args)
+    {
+        Scanner sc = new Scanner(System.in);
+
+        int[][] initial = new int[3][3];
+
+        System.out.println("Enter initial state of puzzle:");
+
+        int x = 0, y = 0;
+
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                initial[i][j] = sc.nextInt();
+
+                if (initial[i][j] == 0)
+                {
+                    x = i;
+                    y = j;
+                }
+            }
+        }
+
+        bfs(initial, x, y);
+    }
+
+    static void bfs(int[][] initial, int x, int y)
+    {
+        Queue<PuzzleState> queue = new LinkedList<>();
+        Set<String> visited = new HashSet<>();
+
+        queue.add(new PuzzleState(initial, x, y, 0));
+
+        while (!queue.isEmpty())
+        {
+            PuzzleState current = queue.poll();
+
+            String key = matrixToString(current.board);
+
+            if (visited.contains(key))
+            {
+                continue;
+            }
+
+            visited.add(key);
+
+            System.out.println("Level: " + current.level);
+            printBoard(current.board);
+
+            if (isGoal(current.board))
+            {
+                System.out.println("Goal State Reached!");
+                return;
+            }
+
+            for (int i = 0; i < 4; i++)
+            {
+                int newX = current.x + row[i];
+                int newY = current.y + col[i];
+
+                if (isValid(newX, newY))
+                {
+                    int[][] newBoard = copyBoard(current.board);
+
+                    // Swap blank tile
+                    newBoard[current.x][current.y] =
+                            newBoard[newX][newY];
+
+                    newBoard[newX][newY] = 0;
+
+                    queue.add(new PuzzleState(
+                            newBoard,
+                            newX,
+                            newY,
+                            current.level + 1));
+                }
+            }
+        }
+
+        System.out.println("No Solution Found.");
+    }
+
+    static boolean isGoal(int[][] board)
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                if (board[i][j] != goal[i][j])
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    static boolean isValid(int x, int y)
+    {
+        return (x >= 0 && x < 3 && y >= 0 && y < 3);
+    }
+
+    static int[][] copyBoard(int[][] board)
+    {
+        int[][] newBoard = new int[3][3];
+
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                newBoard[i][j] = board[i][j];
+            }
+        }
+
+        return newBoard;
+    }
+
+    static String matrixToString(int[][] board)
+    {
+        StringBuilder sb = new StringBuilder();
+
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                sb.append(board[i][j]);
+            }
+        }
+
+        return sb.toString();
+    }
+
+    static void printBoard(int[][] board)
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                System.out.print(board[i][j] + " ");
+            }
+
+            System.out.println();
+        }
+
+        System.out.println();
+    }
+}
+Sample Input
+Enter initial state of puzzle:
+1 2 3
+4 0 6
+7 5 8
+________________________________________
+Sample Output
+Level: 0
+1 2 3
+4 0 6
+7 5 8
+
+Level: 1
+1 2 3
+4 5 6
+7 0 8
+
+Level: 2
+1 2 3
+4 5 6
+7 8 0
+
+Goal State Reached!
+
+4.	Implement Breadth First Search to solve Maze problem.
+import java.util.*;
+
+class Node
+{
+    int x, y, distance;
+
+    Node(int x, int y, int distance)
+    {
+        this.x = x;
+        this.y = y;
+        this.distance = distance;
+    }
+}
+
+public class MazeBFS
+{
+    static int rows, cols;
+    static int[][] maze;
+    static boolean[][] visited;
+
+    static int[] rowMove = {-1, 1, 0, 0};
+    static int[] colMove = {0, 0, -1, 1};
+
+    public static void main(String[] args)
+    {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter number of rows: ");
+        rows = sc.nextInt();
+
+        System.out.print("Enter number of columns: ");
+        cols = sc.nextInt();
+
+        maze = new int[rows][cols];
+        visited = new boolean[rows][cols];
+
+        System.out.println("Enter maze matrix (0 = Path, 1 = Wall):");
+
+        for (int i = 0; i < rows; i++)
+        {
+            for (int j = 0; j < cols; j++)
+            {
+                maze[i][j] = sc.nextInt();
+            }
+        }
+
+        System.out.print("Enter start position (row column): ");
+        int startX = sc.nextInt();
+        int startY = sc.nextInt();
+
+        System.out.print("Enter destination position (row column): ");
+        int destX = sc.nextInt();
+        int destY = sc.nextInt();
+
+        int result = bfs(startX, startY, destX, destY);
+
+        if (result != -1)
+        {
+            System.out.println("Shortest Path Length: " + result);
+        }
+        else
+        {
+            System.out.println("No path found.");
+        }
+    }
+
+    static int bfs(int startX, int startY, int destX, int destY)
+    {
+        Queue<Node> queue = new LinkedList<>();
+
+        queue.add(new Node(startX, startY, 0));
+        visited[startX][startY] = true;
+
+        while (!queue.isEmpty())
+        {
+            Node current = queue.poll();
+
+            int x = current.x;
+            int y = current.y;
+            int dist = current.distance;
+
+            System.out.println("Visited: (" + x + ", " + y + ")");
+
+            if (x == destX && y == destY)
+            {
+                return dist;
+            }
+
+            for (int i = 0; i < 4; i++)
+            {
+                int newX = x + rowMove[i];
+                int newY = y + colMove[i];
+
+                if (isValid(newX, newY))
+                {
+                    visited[newX][newY] = true;
+
+                    queue.add(new Node(
+                            newX,
+                            newY,
+                            dist + 1));
+                }
+            }
+        }
+
+        return -1;
+    }
+
+    static boolean isValid(int x, int y)
+    {
+        return (x >= 0 &&
+                x < rows &&
+                y >= 0 &&
+                y < cols &&
+                maze[x][y] == 0 &&
+                !visited[x][y]);
+    }
+}
+
+Sample Input
+Enter number of rows: 4
+Enter number of columns: 4
+
+Enter maze matrix (0 = Path, 1 = Wall):
+0 1 0 0
+0 0 0 1
+1 0 1 0
+0 0 0 0
+
+Enter start position (row column): 0 0
+Enter destination position (row column): 3 3
+________________________________________
+Sample Output
+Visited: (0, 0)
+Visited: (1, 0)
+Visited: (1, 1)
+Visited: (2, 1)
+Visited: (1, 2)
+Visited: (3, 1)
+Visited: (0, 2)
+Visited: (3, 2)
+Visited: (0, 3)
+Visited: (3, 3)
+
+Shortest Path Length: 6
+
+5.	Implement Breadth First Search to solve Missionaries and Cannibals problem.
+import java.util.*;
+
+class MCState
+{
+    int missionariesLeft;
+    int cannibalsLeft;
+    int boat;
+    int level;
+
+    MCState(int m, int c, int b, int l)
+    {
+        missionariesLeft = m;
+        cannibalsLeft = c;
+        boat = b;
+        level = l;
+    }
+}
+
+public class MissionariesCannibalsBFS
+{
+    static int totalMissionaries;
+    static int totalCannibals;
+
+    static int[][] moves =
+    {
+        {1, 0},
+        {2, 0},
+        {0, 1},
+        {0, 2},
+        {1, 1}
+    };
+
+    public static void main(String[] args)
+    {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter number of missionaries: ");
+        totalMissionaries = sc.nextInt();
+
+        System.out.print("Enter number of cannibals: ");
+        totalCannibals = sc.nextInt();
+
+        bfs();
+
+        sc.close();
+    }
+
+    static void bfs()
+    {
+        Queue<MCState> queue = new LinkedList<>();
+        Set<String> visited = new HashSet<>();
+
+        queue.add(new MCState(
+                totalMissionaries,
+                totalCannibals,
+                0,
+                0));
+
+        while (!queue.isEmpty())
+        {
+            MCState current = queue.poll();
+
+            String key = current.missionariesLeft + ","
+                    + current.cannibalsLeft + ","
+                    + current.boat;
+
+            if (visited.contains(key))
+            {
+                continue;
+            }
+
+            visited.add(key);
+
+            System.out.println(
+                    "Left Bank -> Missionaries: "
+                    + current.missionariesLeft
+                    + ", Cannibals: "
+                    + current.cannibalsLeft
+                    + ", Boat: "
+                    + (current.boat == 0 ? "Left" : "Right")
+            );
+
+            if (current.missionariesLeft == 0
+                    && current.cannibalsLeft == 0
+                    && current.boat == 1)
+            {
+                System.out.println("\nGoal State Reached!");
+                return;
+            }
+
+            for (int[] move : moves)
+            {
+                int newM, newC, newBoat;
+
+                if (current.boat == 0)
+                {
+                    newM = current.missionariesLeft - move[0];
+                    newC = current.cannibalsLeft - move[1];
+                    newBoat = 1;
+                }
+                else
+                {
+                    newM = current.missionariesLeft + move[0];
+                    newC = current.cannibalsLeft + move[1];
+                    newBoat = 0;
+                }
+
+                if (isValid(newM, newC))
+                {
+                    queue.add(new MCState(
+                            newM,
+                            newC,
+                            newBoat,
+                            current.level + 1));
+                }
+            }
+        }
+
+        System.out.println("No Solution Found.");
+    }
+
+    static boolean isValid(int mLeft, int cLeft)
+    {
+        int mRight = totalMissionaries - mLeft;
+        int cRight = totalCannibals - cLeft;
+
+        if (mLeft < 0 || cLeft < 0 ||
+                mLeft > totalMissionaries ||
+                cLeft > totalCannibals)
+        {
+            return false;
+        }
+
+        if (mLeft > 0 && cLeft > mLeft)
+        {
+            return false;
+        }
+
+        if (mRight > 0 && cRight > mRight)
+        {
+            return false;
+        }
+
+        return true;
+    }
+}
+Sample Input
+Enter number of missionaries: 3
+Enter number of cannibals: 3
+________________________________________
+Sample Output
+Left Bank -> Missionaries: 3, Cannibals: 3, Boat: Left
+Left Bank -> Missionaries: 3, Cannibals: 2, Boat: Right
+Left Bank -> Missionaries: 3, Cannibals: 1, Boat: Left
+Left Bank -> Missionaries: 3, Cannibals: 0, Boat: Right
+Left Bank -> Missionaries: 1, Cannibals: 1, Boat: Right
+...
+Goal State Reached!
+
+
+6.	Implement Breadth First Search to solve 8-Queens problem.
+import java.util.*;
+
+class QueenState
+{
+    int[] board;
+    int row;
+
+    QueenState(int[] board, int row)
+    {
+        this.board = board.clone();
+        this.row = row;
+    }
+}
+
+public class EightQueensBFS
+{
+    static int N;
+
+    public static void main(String[] args)
+    {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter number of queens: ");
+        N = sc.nextInt();
+
+        bfs();
+
+        sc.close();
+    }
+
+    static void bfs()
+    {
+        Queue<QueenState> queue = new LinkedList<>();
+
+        int[] emptyBoard = new int[N];
+
+        Arrays.fill(emptyBoard, -1);
+
+        queue.add(new QueenState(emptyBoard, 0));
+
+        while (!queue.isEmpty())
+        {
+            QueenState current = queue.poll();
+
+            if (current.row == N)
+            {
+                System.out.println("\nSolution Found:\n");
+                printBoard(current.board);
+                return;
+            }
+
+            for (int col = 0; col < N; col++)
+            {
+                if (isSafe(current.board, current.row, col))
+                {
+                    int[] newBoard = current.board.clone();
+
+                    newBoard[current.row] = col;
+
+                    queue.add(new QueenState(
+                            newBoard,
+                            current.row + 1));
+                }
+            }
+        }
+
+        System.out.println("No Solution Found.");
+    }
+
+    static boolean isSafe(int[] board, int row, int col)
+    {
+        for (int i = 0; i < row; i++)
+        {
+            int placedCol = board[i];
+
+            if (placedCol == col ||
+                    Math.abs(placedCol - col)
+                    == Math.abs(i - row))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    static void printBoard(int[] board)
+    {
+        for (int i = 0; i < N; i++)
+        {
+            for (int j = 0; j < N; j++)
+            {
+                if (board[i] == j)
+                {
+                    System.out.print("Q ");
+                }
+                else
+                {
+                    System.out.print(". ");
+                }
+            }
+
+            System.out.println();
+        }
+    }
+}
+Sample Input
+Enter number of queens: 8
+________________________________________
+Sample Output
+Solution Found:
+
+Q . . . . . . .
+. . . . Q . . .
+. . . . . . . Q
+. . . . . Q . .
+. . Q . . . . .
+. . . . . . Q .
+. Q . . . . . .
+. . . Q . . . .
+
+7.	Implement Depth First Search to solve Water-Jar problem.
+
+import java.util.*;
+class JugState
+{
+    int jug1, jug2;
+
+    JugState(int jug1, int jug2)
+    {
+        this.jug1 = jug1;
+        this.jug2 = jug2;
+    }
+}
+
+public class WaterJugDFS
+{
+    static int jug1Capacity;
+    static int jug2Capacity;
+    static int target;
+
+    static Set<String> visited = new HashSet<>();
+
+    public static void main(String[] args)
+    {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter capacity of Jug 1: ");
+        jug1Capacity = sc.nextInt();
+
+        System.out.print("Enter capacity of Jug 2: ");
+        jug2Capacity = sc.nextInt();
+
+        System.out.print("Enter target amount: ");
+        target = sc.nextInt();
+
+        boolean found = dfs(0, 0);
+
+        if (!found)
+        {
+            System.out.println("No Solution Found.");
+        }
+
+        sc.close();
+    }
+
+    static boolean dfs(int x, int y)
+    {
+        String key = x + "," + y;
+
+        if (visited.contains(key))
+        {
+            return false;
+        }
+
+        visited.add(key);
+
+        System.out.println("(" + x + ", " + y + ")");
+
+        if (x == target || y == target)
+        {
+            System.out.println("\nTarget Reached!");
+            return true;
+        }
+
+        // Fill Jug 1
+        if (dfs(jug1Capacity, y))
+        {
+            return true;
+        }
+
+        // Fill Jug 2
+        if (dfs(x, jug2Capacity))
+        {
+            return true;
+        }
+
+        // Empty Jug 1
+        if (dfs(0, y))
+        {
+            return true;
+        }
+
+        // Empty Jug 2
+        if (dfs(x, 0))
+        {
+            return true;
+        }
+
+        // Pour Jug 1 -> Jug 2
+        int pourToJug2 = Math.min(x, jug2Capacity - y);
+
+        if (dfs(x - pourToJug2,
+                y + pourToJug2))
+        {
+            return true;
+        }
+
+        // Pour Jug 2 -> Jug 1
+        int pourToJug1 = Math.min(y, jug1Capacity - x);
+
+        if (dfs(x + pourToJug1,
+                y - pourToJug1))
+        {
+            return true;
+        }
+
+        return false;
+    }
+}
+Sample Input
+Enter capacity of Jug 1: 4
+Enter capacity of Jug 2: 3
+Enter target amount: 2
+________________________________________
+Sample Output
+(0, 0)
+(4, 0)
+(4, 3)
+(0, 3)
+(3, 0)
+(3, 3)
+(4, 2)
+
+Target Reached!
+
+8.	Implement Depth First Search to solve 8-Puzzle problem.
+import java.util.*;
+
+public class EightPuzzleDFS
+{
+    static int[][] goal =
+    {
+        {1, 2, 3},
+        {4, 5, 6},
+        {7, 8, 0}
+    };
+
+    static Set<String> visited = new HashSet<>();
+
+    static int[] rowMove = {-1, 1, 0, 0};
+    static int[] colMove = {0, 0, -1, 1};
+
+    public static void main(String[] args)
+    {
+        Scanner sc = new Scanner(System.in);
+
+        int[][] initial = new int[3][3];
+
+        int blankX = 0, blankY = 0;
+
+        System.out.println("Enter initial state of puzzle:");
+
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                initial[i][j] = sc.nextInt();
+
+                if (initial[i][j] == 0)
+                {
+                    blankX = i;
+                    blankY = j;
+                }
+            }
+        }
+
+        boolean found = dfs(initial, blankX, blankY);
+
+        if (!found)
+        {
+            System.out.println("No Solution Found.");
+        }
+
+        sc.close();
+    }
+
+    static boolean dfs(int[][] board, int x, int y)
+    {
+        String key = matrixToString(board);
+
+        if (visited.contains(key))
+        {
+            return false;
+        }
+
+        visited.add(key);
+
+        printBoard(board);
+
+        if (isGoal(board))
+        {
+            System.out.println("Goal State Reached!");
+            return true;
+        }
+
+        for (int i = 0; i < 4; i++)
+        {
+            int newX = x + rowMove[i];
+            int newY = y + colMove[i];
+
+            if (isValid(newX, newY))
+            {
+                int[][] newBoard = copyBoard(board);
+
+                // Swap blank tile
+                newBoard[x][y] = newBoard[newX][newY];
+                newBoard[newX][newY] = 0;
+
+                if (dfs(newBoard, newX, newY))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    static boolean isGoal(int[][] board)
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                if (board[i][j] != goal[i][j])
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    static boolean isValid(int x, int y)
+    {
+        return (x >= 0 && x < 3 &&
+                y >= 0 && y < 3);
+    }
+
+    static int[][] copyBoard(int[][] board)
+    {
+        int[][] newBoard = new int[3][3];
+
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                newBoard[i][j] = board[i][j];
+            }
+        }
+
+        return newBoard;
+    }
+
+    static String matrixToString(int[][] board)
+    {
+        StringBuilder sb = new StringBuilder();
+
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                sb.append(board[i][j]);
+            }
+        }
+
+        return sb.toString();
+    }
+
+    static void printBoard(int[][] board)
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                System.out.print(board[i][j] + " ");
+            }
+
+            System.out.println();
+        }
+
+        System.out.println();
+    }
+}
+Sample Input
+Enter initial state of puzzle:
+1 2 3
+4 0 6
+7 5 8
+________________________________________
+Sample Output
+1 2 3
+4 0 6
+7 5 8
+
+1 2 3
+4 5 6
+7 0 8
+
+1 2 3
+4 5 6
+7 8 0
+
+Goal State Reached!
+
+0	represents the blank tile. 
+
+9.	Implement Depth First Search to solve Maze problem.
+
+import java.util.*;
+
+public class MazeDFS
+{
+    static int rows, cols;
+    static int[][] maze;
+    static boolean[][] visited;
+
+    static int[] rowMove = {-1, 1, 0, 0};
+    static int[] colMove = {0, 0, -1, 1};
+
+    public static void main(String[] args)
+    {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter number of rows: ");
+        rows = sc.nextInt();
+
+        System.out.print("Enter number of columns: ");
+        cols = sc.nextInt();
+
+        maze = new int[rows][cols];
+        visited = new boolean[rows][cols];
+
+        System.out.println("Enter maze matrix (0 = Path, 1 = Wall):");
+
+        for (int i = 0; i < rows; i++)
+        {
+            for (int j = 0; j < cols; j++)
+            {
+                maze[i][j] = sc.nextInt();
+            }
+        }
+
+        System.out.print("Enter start position (row column): ");
+        int startX = sc.nextInt();
+        int startY = sc.nextInt();
+
+        System.out.print("Enter destination position (row column): ");
+        int destX = sc.nextInt();
+        int destY = sc.nextInt();
+
+        boolean found = dfs(startX, startY, destX, destY);
+
+        if (found)
+        {
+            System.out.println("\nPath Found!");
+        }
+        else
+        {
+            System.out.println("\nNo Path Found.");
+        }
+
+        sc.close();
+    }
+
+    static boolean dfs(int x, int y, int destX, int destY)
+    {
+        if (!isValid(x, y))
+        {
+            return false;
+        }
+
+        visited[x][y] = true;
+
+        System.out.println("Visited: (" + x + ", " + y + ")");
+
+        if (x == destX && y == destY)
+        {
+            return true;
+        }
+
+        for (int i = 0; i < 4; i++)
+        {
+            int newX = x + rowMove[i];
+            int newY = y + colMove[i];
+
+            if (dfs(newX, newY, destX, destY))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    static boolean isValid(int x, int y)
+    {
+        return (x >= 0 &&
+                x < rows &&
+                y >= 0 &&
+                y < cols &&
+                maze[x][y] == 0 &&
+                !visited[x][y]);
+    }
+}
+Sample Input
+Enter number of rows: 4
+Enter number of columns: 4
+
+Enter maze matrix (0 = Path, 1 = Wall):
+0 1 0 0
+0 0 0 1
+1 0 1 0
+0 0 0 0
+
+Enter start position (row column): 0 0
+Enter destination position (row column): 3 3
+________________________________________
+Sample Output
+Visited: (0, 0)
+Visited: (1, 0)
+Visited: (1, 1)
+Visited: (2, 1)
+Visited: (3, 1)
+Visited: (3, 2)
+Visited: (3, 3)
+
+Path Found!
+
+10.	Implement Depth First Search to solve Missionaries and Cannibals problem.
+import java.util.*;
+
+class MCState
+{
+    int missionariesLeft;
+    int cannibalsLeft;
+    int boat;
+
+    MCState(int m, int c, int b)
+    {
+        missionariesLeft = m;
+        cannibalsLeft = c;
+        boat = b;
+    }
+}
+
+public class MissionariesCannibalsDFS
+{
+    static int totalMissionaries;
+    static int totalCannibals;
+
+    static Set<String> visited = new HashSet<>();
+
+    static int[][] moves =
+    {
+        {1, 0},
+        {2, 0},
+        {0, 1},
+        {0, 2},
+        {1, 1}
+    };
+
+    public static void main(String[] args)
+    {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter number of missionaries: ");
+        totalMissionaries = sc.nextInt();
+
+        System.out.print("Enter number of cannibals: ");
+        totalCannibals = sc.nextInt();
+
+        boolean found = dfs(
+                totalMissionaries,
+                totalCannibals,
+                0);
+
+        if (!found)
+        {
+            System.out.println("No Solution Found.");
+        }
+
+        sc.close();
+    }
+
+    static boolean dfs(int mLeft,
+                       int cLeft,
+                       int boat)
+    {
+        String key = mLeft + "," + cLeft + "," + boat;
+
+        if (visited.contains(key))
+        {
+            return false;
+        }
+
+        visited.add(key);
+
+        System.out.println(
+                "Left Bank -> Missionaries: "
+                + mLeft
+                + ", Cannibals: "
+                + cLeft
+                + ", Boat: "
+                + (boat == 0 ? "Left" : "Right")
+        );
+
+        if (mLeft == 0 &&
+                cLeft == 0 &&
+                boat == 1)
+        {
+            System.out.println("\nGoal State Reached!");
+            return true;
+        }
+
+        for (int[] move : moves)
+        {
+            int newM, newC, newBoat;
+
+            if (boat == 0)
+            {
+                newM = mLeft - move[0];
+                newC = cLeft - move[1];
+                newBoat = 1;
+            }
+            else
+            {
+                newM = mLeft + move[0];
+                newC = cLeft + move[1];
+                newBoat = 0;
+            }
+
+            if (isValid(newM, newC))
+            {
+                if (dfs(newM, newC, newBoat))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    static boolean isValid(int mLeft, int cLeft)
+    {
+        int mRight = totalMissionaries - mLeft;
+        int cRight = totalCannibals - cLeft;
+
+        if (mLeft < 0 ||
+                cLeft < 0 ||
+                mLeft > totalMissionaries ||
+                cLeft > totalCannibals)
+        {
+            return false;
+        }
+
+        if (mLeft > 0 &&
+                cLeft > mLeft)
+        {
+            return false;
+        }
+
+        if (mRight > 0 &&
+                cRight > mRight)
+        {
+            return false;
+        }
+
+        return true;
+    }
+}
+Sample Input
+Enter number of missionaries: 3
+Enter number of cannibals: 3
+________________________________________
+Sample Output
+Left Bank -> Missionaries: 3, Cannibals: 3, Boat: Left
+Left Bank -> Missionaries: 3, Cannibals: 1, Boat: Right
+Left Bank -> Missionaries: 3, Cannibals: 2, Boat: Left
+Left Bank -> Missionaries: 3, Cannibals: 0, Boat: Right
+Left Bank -> Missionaries: 3, Cannibals: 1, Boat: Left
+Left Bank -> Missionaries: 1, Cannibals: 1, Boat: Right
+...
+Goal State Reached!
+
+11.	Implement Depth First Search to solve 8-Queens problem.
+import java.util.*;
+
+public class EightQueensDFS
+{
+    static int N;
+
+    public static void main(String[] args)
+    {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter number of queens: ");
+        N = sc.nextInt();
+
+        int[] board = new int[N];
+
+        Arrays.fill(board, -1);
+
+        boolean found = dfs(board, 0);
+
+        if (!found)
+        {
+            System.out.println("No Solution Found.");
+        }
+
+        sc.close();
+    }
+
+    static boolean dfs(int[] board, int row)
+    {
+        if (row == N)
+        {
+            System.out.println("\nSolution Found:\n");
+            printBoard(board);
+            return true;
+        }
+
+        for (int col = 0; col < N; col++)
+        {
+            if (isSafe(board, row, col))
+            {
+                board[row] = col;
+
+                if (dfs(board, row + 1))
+                {
+                    return true;
+                }
+
+                board[row] = -1;
+            }
+        }
+
+        return false;
+    }
+
+    static boolean isSafe(int[] board, int row, int col)
+    {
+        for (int i = 0; i < row; i++)
+        {
+            int placedCol = board[i];
+
+            if (placedCol == col ||
+                    Math.abs(placedCol - col)
+                    == Math.abs(i - row))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    static void printBoard(int[] board)
+    {
+        for (int i = 0; i < N; i++)
+        {
+            for (int j = 0; j < N; j++)
+            {
+                if (board[i] == j)
+                {
+                    System.out.print("Q ");
+                }
+                else
+                {
+                    System.out.print(". ");
+                }
+            }
+
+            System.out.println();
+        }
+    }
+}
+Sample Input
+Enter number of queens: 8
+________________________________________
+Sample Output
+Solution Found:
+
+Q . . . . . . .
+. . . . Q . . .
+. . . . . . . Q
+. . . . . Q . .
+. . Q . . . . .
+. . . . . . Q .
+. Q . . . . . .
+. . . Q . . . .
+
+12.	Implement Depth Limited Search with depth=3 to solve Water-Jar problem.
+import java.util.*;
+
+public class WaterJugDLS
+{
+    static int jug1Capacity;
+    static int jug2Capacity;
+    static int target;
+
+    static int depthLimit = 3;
+
+    static Set<String> visited = new HashSet<>();
+
+    public static void main(String[] args)
+    {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter capacity of Jug 1: ");
+        jug1Capacity = sc.nextInt();
+
+        System.out.print("Enter capacity of Jug 2: ");
+        jug2Capacity = sc.nextInt();
+
+        System.out.print("Enter target amount: ");
+        target = sc.nextInt();
+
+        boolean found = dls(0, 0, 0);
+
+        if (!found)
+        {
+            System.out.println("Target not reached within depth limit.");
+        }
+
+        sc.close();
+    }
+
+    static boolean dls(int x, int y, int depth)
+    {
+        String key = x + "," + y + "," + depth;
+
+        if (visited.contains(key))
+        {
+            return false;
+        }
+
+        visited.add(key);
+
+        System.out.println(
+                "Depth " + depth +
+                " -> (" + x + ", " + y + ")"
+        );
+
+        if (x == target || y == target)
+        {
+            System.out.println("\nTarget Reached!");
+            return true;
+        }
+
+        if (depth == depthLimit)
+        {
+            return false;
+        }
+
+        // Fill Jug 1
+        if (dls(jug1Capacity, y, depth + 1))
+        {
+            return true;
+        }
+
+        // Fill Jug 2
+        if (dls(x, jug2Capacity, depth + 1))
+        {
+            return true;
+        }
+
+        // Empty Jug 1
+        if (dls(0, y, depth + 1))
+        {
+            return true;
+        }
+
+        // Empty Jug 2
+        if (dls(x, 0, depth + 1))
+        {
+            return true;
+        }
+
+        // Pour Jug 1 -> Jug 2
+        int pourToJug2 =
+                Math.min(x, jug2Capacity - y);
+
+        if (dls(x - pourToJug2,
+                y + pourToJug2,
+                depth + 1))
+        {
+            return true;
+        }
+
+        // Pour Jug 2 -> Jug 1
+        int pourToJug1 =
+                Math.min(y, jug1Capacity - x);
+
+        if (dls(x + pourToJug1,
+                y - pourToJug1,
+                depth + 1))
+        {
+            return true;
+        }
+
+        return false;
+    }
+}
+Sample Input
+Enter capacity of Jug 1: 4
+Enter capacity of Jug 2: 3
+Enter target amount: 2
+________________________________________
+Sample Output
+Depth 0 -> (0, 0)
+Depth 1 -> (4, 0)
+Depth 2 -> (4, 3)
+Depth 3 -> (0, 3)
+Depth 3 -> (4, 0)
+Depth 3 -> (1, 3)
+
+Target not reached within depth limit.
+
+13.	Implement Depth Limited Search with depth=3 to solve 8-Puzzle problem.
+import java.util.*;
+
+public class EightPuzzleDLS
+{
+    static int[][] goal =
+    {
+        {1, 2, 3},
+        {4, 5, 6},
+        {7, 8, 0}
+    };
+
+    static int depthLimit = 3;
+
+    static Set<String> visited = new HashSet<>();
+
+    static int[] rowMove = {-1, 1, 0, 0};
+    static int[] colMove = {0, 0, -1, 1};
+
+    public static void main(String[] args)
+    {
+        Scanner sc = new Scanner(System.in);
+
+        int[][] initial = new int[3][3];
+
+        int blankX = 0;
+        int blankY = 0;
+
+        System.out.println("Enter initial state of puzzle:");
+
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                initial[i][j] = sc.nextInt();
+
+                if (initial[i][j] == 0)
+                {
+                    blankX = i;
+                    blankY = j;
+                }
+            }
+        }
+
+        boolean found = dls(
+                initial,
+                blankX,
+                blankY,
+                0);
+
+        if (!found)
+        {
+            System.out.println(
+                    "Goal State not reached within depth limit.");
+        }
+
+        sc.close();
+    }
+
+    static boolean dls(int[][] board,
+                       int x,
+                       int y,
+                       int depth)
+    {
+        String key = matrixToString(board) + depth;
+
+        if (visited.contains(key))
+        {
+            return false;
+        }
+
+        visited.add(key);
+
+        System.out.println("Depth: " + depth);
+
+        printBoard(board);
+
+        if (isGoal(board))
+        {
+            System.out.println("Goal State Reached!");
+            return true;
+        }
+
+        if (depth == depthLimit)
+        {
+            return false;
+        }
+
+        for (int i = 0; i < 4; i++)
+        {
+            int newX = x + rowMove[i];
+            int newY = y + colMove[i];
+
+            if (isValid(newX, newY))
+            {
+                int[][] newBoard = copyBoard(board);
+
+                // Swap blank tile
+                newBoard[x][y] =
+                        newBoard[newX][newY];
+
+                newBoard[newX][newY] = 0;
+
+                if (dls(newBoard,
+                        newX,
+                        newY,
+                        depth + 1))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    static boolean isGoal(int[][] board)
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                if (board[i][j] != goal[i][j])
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    static boolean isValid(int x, int y)
+    {
+        return (x >= 0 &&
+                x < 3 &&
+                y >= 0 &&
+                y < 3);
+    }
+
+    static int[][] copyBoard(int[][] board)
+    {
+        int[][] newBoard = new int[3][3];
+
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                newBoard[i][j] = board[i][j];
+            }
+        }
+
+        return newBoard;
+    }
+
+    static String matrixToString(int[][] board)
+    {
+        StringBuilder sb = new StringBuilder();
+
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                sb.append(board[i][j]);
+            }
+        }
+
+        return sb.toString();
+    }
+
+    static void printBoard(int[][] board)
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                System.out.print(board[i][j] + " ");
+            }
+
+            System.out.println();
+        }
+
+        System.out.println();
+    }
+}
+Sample Input
+Enter initial state of puzzle:
+1 2 3
+4 0 6
+7 5 8
+________________________________________
+Sample Output
+Depth: 0
+1 2 3
+4 0 6
+7 5 8
+
+Depth: 1
+1 2 3
+4 5 6
+7 0 8
+
+Depth: 2
+1 2 3
+4 5 6
+7 8 0
+
+Goal State Reached!
+
+14.	Implement Depth Limited Search with depth=3 to solve Maze problem.
+import java.util.*;
+
+public class MazeDLS
+{
+    static int rows, cols;
+    static int[][] maze;
+    static boolean[][] visited;
+
+    static int depthLimit = 3;
+
+    static int[] rowMove = {-1, 1, 0, 0};
+    static int[] colMove = {0, 0, -1, 1};
+
+    public static void main(String[] args)
+    {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter number of rows: ");
+        rows = sc.nextInt();
+
+        System.out.print("Enter number of columns: ");
+        cols = sc.nextInt();
+
+        maze = new int[rows][cols];
+        visited = new boolean[rows][cols];
+
+        System.out.println("Enter maze matrix (0 = Path, 1 = Wall):");
+
+        for (int i = 0; i < rows; i++)
+        {
+            for (int j = 0; j < cols; j++)
+            {
+                maze[i][j] = sc.nextInt();
+            }
+        }
+
+        System.out.print("Enter start position (row column): ");
+        int startX = sc.nextInt();
+        int startY = sc.nextInt();
+
+        System.out.print("Enter destination position (row column): ");
+        int destX = sc.nextInt();
+        int destY = sc.nextInt();
+
+        boolean found = dls(
+                startX,
+                startY,
+                destX,
+                destY,
+                0);
+
+        if (found)
+        {
+            System.out.println("\nPath Found!");
+        }
+        else
+        {
+            System.out.println(
+                    "\nPath not found within depth limit.");
+        }
+
+        sc.close();
+    }
+
+    static boolean dls(int x,
+                       int y,
+                       int destX,
+                       int destY,
+                       int depth)
+    {
+        if (!isValid(x, y))
+        {
+            return false;
+        }
+
+        visited[x][y] = true;
+
+        System.out.println(
+                "Depth " + depth +
+                " -> Visited: (" + x + ", " + y + ")"
+        );
+
+        if (x == destX && y == destY)
+        {
+            return true;
+        }
+
+        if (depth == depthLimit)
+        {
+            return false;
+        }
+
+        for (int i = 0; i < 4; i++)
+        {
+            int newX = x + rowMove[i];
+            int newY = y + colMove[i];
+
+            if (dls(newX,
+                    newY,
+                    destX,
+                    destY,
+                    depth + 1))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    static boolean isValid(int x, int y)
+    {
+        return (x >= 0 &&
+                x < rows &&
+                y >= 0 &&
+                y < cols &&
+                maze[x][y] == 0 &&
+                !visited[x][y]);
+    }
+}
+Sample Input
+Enter number of rows: 4
+Enter number of columns: 4
+
+Enter maze matrix (0 = Path, 1 = Wall):
+0 1 0 0
+0 0 0 1
+1 0 1 0
+0 0 0 0
+
+Enter start position (row column): 0 0
+Enter destination position (row column): 3 3
+________________________________________
+Sample Output
+Depth 0 -> Visited: (0, 0)
+Depth 1 -> Visited: (1, 0)
+Depth 2 -> Visited: (1, 1)
+Depth 3 -> Visited: (2, 1)
+
+Path not found within depth limit.
+
+
+15.	Implement Depth Limited Search with depth=3 to solve Missionaries and Cannibals problem.
+import java.util.*;
+
+public class MissionariesCannibalsDLS
+{
+    static int totalMissionaries;
+    static int totalCannibals;
+
+    static int depthLimit = 3;
+
+    static Set<String> visited = new HashSet<>();
+
+    static int[][] moves =
+    {
+        {1, 0},
+        {2, 0},
+        {0, 1},
+        {0, 2},
+        {1, 1}
+    };
+
+    public static void main(String[] args)
+    {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter number of missionaries: ");
+        totalMissionaries = sc.nextInt();
+
+        System.out.print("Enter number of cannibals: ");
+        totalCannibals = sc.nextInt();
+
+        boolean found = dls(
+                totalMissionaries,
+                totalCannibals,
+                0,
+                0);
+
+        if (!found)
+        {
+            System.out.println(
+                    "Goal State not reached within depth limit.");
+        }
+
+        sc.close();
+    }
+
+    static boolean dls(int mLeft,
+                       int cLeft,
+                       int boat,
+                       int depth)
+    {
+        String key = mLeft + "," +
+                     cLeft + "," +
+                     boat + "," +
+                     depth;
+
+        if (visited.contains(key))
+        {
+            return false;
+        }
+
+        visited.add(key);
+
+        System.out.println(
+                "Depth " + depth +
+                " -> Left Bank: Missionaries = "
+                + mLeft +
+                ", Cannibals = "
+                + cLeft +
+                ", Boat = "
+                + (boat == 0 ? "Left" : "Right")
+        );
+
+        if (mLeft == 0 &&
+                cLeft == 0 &&
+                boat == 1)
+        {
+            System.out.println("\nGoal State Reached!");
+            return true;
+        }
+
+        if (depth == depthLimit)
+        {
+            return false;
+        }
+
+        for (int[] move : moves)
+        {
+            int newM, newC, newBoat;
+
+            if (boat == 0)
+            {
+                newM = mLeft - move[0];
+                newC = cLeft - move[1];
+                newBoat = 1;
+            }
+            else
+            {
+                newM = mLeft + move[0];
+                newC = cLeft + move[1];
+                newBoat = 0;
+            }
+
+            if (isValid(newM, newC))
+            {
+                if (dls(newM,
+                        newC,
+                        newBoat,
+                        depth + 1))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    static boolean isValid(int mLeft, int cLeft)
+    {
+        int mRight = totalMissionaries - mLeft;
+        int cRight = totalCannibals - cLeft;
+
+        if (mLeft < 0 ||
+                cLeft < 0 ||
+                mLeft > totalMissionaries ||
+                cLeft > totalCannibals)
+        {
+            return false;
+        }
+
+        if (mLeft > 0 &&
+                cLeft > mLeft)
+        {
+            return false;
+        }
+
+        if (mRight > 0 &&
+                cRight > mRight)
+        {
+            return false;
+        }
+
+        return true;
+    }
+}
+
+Sample Input
+Enter number of missionaries: 3
+Enter number of cannibals: 3
+________________________________________
+Sample Output
+Depth 0 -> Left Bank: Missionaries = 3, Cannibals = 3, Boat = Left
+Depth 1 -> Left Bank: Missionaries = 3, Cannibals = 2, Boat = Right
+Depth 2 -> Left Bank: Missionaries = 3, Cannibals = 3, Boat = Left
+Depth 3 -> Left Bank: Missionaries = 3, Cannibals = 1, Boat = Right
+
+Goal State not reached within depth limit.
+
+16.	Implement Depth Limited Search with depth=3 to solve 8-Queens problem
+import java.util.*;
+
+public class EightQueensDLS
+{
+    static int N;
+    static int depthLimit = 3;
+
+    public static void main(String[] args)
+    {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter number of queens: ");
+        N = sc.nextInt();
+
+        int[] board = new int[N];
+
+        Arrays.fill(board, -1);
+
+        boolean found = dls(board, 0);
+
+        if (!found)
+        {
+            System.out.println(
+                    "Solution not found within depth limit.");
+        }
+
+        sc.close();
+    }
+
+    static boolean dls(int[] board, int row)
+    {
+        System.out.println("Depth: " + row);
+
+        if (row == N)
+        {
+            System.out.println("\nSolution Found:\n");
+
+            printBoard(board);
+
+            return true;
+        }
+
+        if (row == depthLimit)
+        {
+            return false;
+        }
+
+        for (int col = 0; col < N; col++)
+        {
+            if (isSafe(board, row, col))
+            {
+                board[row] = col;
+
+                if (dls(board, row + 1))
+                {
+                    return true;
+                }
+
+                board[row] = -1;
+            }
+        }
+
+        return false;
+    }
+
+    static boolean isSafe(int[] board,
+                          int row,
+                          int col)
+    {
+        for (int i = 0; i < row; i++)
+        {
+            int placedCol = board[i];
+
+            if (placedCol == col ||
+                    Math.abs(placedCol - col)
+                    == Math.abs(i - row))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    static void printBoard(int[] board)
+    {
+        for (int i = 0; i < N; i++)
+        {
+            for (int j = 0; j < N; j++)
+            {
+                if (board[i] == j)
+                {
+                    System.out.print("Q ");
+                }
+                else
+                {
+                    System.out.print(". ");
+                }
+            }
+
+            System.out.println();
+        }
+    }
+}
+Sample Input
+Enter number of queens: 8
+________________________________________
+Sample Output
+Depth: 0
+Depth: 1
+Depth: 2
+Depth: 3
+
+Solution not found within depth limit.
+
+17.	Implement Best First Search to solve 8-Puzzle problem.
+
+import java.util.*;
+
+class PuzzleNode
+{
+    int[][] board;
+    int x, y;
+    int heuristic;
+
+    PuzzleNode(int[][] board, int x, int y)
+    {
+        this.board = new int[3][3];
+
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                this.board[i][j] = board[i][j];
+            }
+        }
+
+        this.x = x;
+        this.y = y;
+
+        heuristic = calculateHeuristic();
+    }
+
+    int calculateHeuristic()
+    {
+        int count = 0;
+
+        int[][] goal =
+        {
+            {1, 2, 3},
+            {4, 5, 6},
+            {7, 8, 0}
+        };
+
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                if (board[i][j] != 0 &&
+                        board[i][j] != goal[i][j])
+                {
+                    count++;
+                }
+            }
+        }
+
+        return count;
+    }
+}
+
+public class BestFirstSearch8Puzzle
+{
+    static int[][] goal =
+    {
+        {1, 2, 3},
+        {4, 5, 6},
+        {7, 8, 0}
+    };
+
+    static int[] rowMove = {-1, 1, 0, 0};
+    static int[] colMove = {0, 0, -1, 1};
+
+    public static void main(String[] args)
+    {
+        Scanner sc = new Scanner(System.in);
+
+        int[][] initial = new int[3][3];
+
+        int blankX = 0;
+        int blankY = 0;
+
+        System.out.println("Enter initial state of puzzle:");
+
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                initial[i][j] = sc.nextInt();
+
+                if (initial[i][j] == 0)
+                {
+                    blankX = i;
+                    blankY = j;
+                }
+            }
+        }
+
+        bestFirstSearch(initial, blankX, blankY);
+
+        sc.close();
+    }
+
+    static void bestFirstSearch(int[][] initial,
+                                int x,
+                                int y)
+    {
+        PriorityQueue<PuzzleNode> pq =
+                new PriorityQueue<>(
+                        Comparator.comparingInt(
+                                a -> a.heuristic));
+
+        Set<String> visited = new HashSet<>();
+
+        pq.add(new PuzzleNode(initial, x, y));
+
+        while (!pq.isEmpty())
+        {
+            PuzzleNode current = pq.poll();
+
+            String key =
+                    matrixToString(current.board);
+
+            if (visited.contains(key))
+            {
+                continue;
+            }
+
+            visited.add(key);
+
+            System.out.println(
+                    "Heuristic Value: "
+                    + current.heuristic);
+
+            printBoard(current.board);
+
+            if (isGoal(current.board))
+            {
+                System.out.println(
+                        "Goal State Reached!");
+                return;
+            }
+
+            for (int i = 0; i < 4; i++)
+            {
+                int newX = current.x + rowMove[i];
+                int newY = current.y + colMove[i];
+
+                if (isValid(newX, newY))
+                {
+                    int[][] newBoard =
+                            copyBoard(current.board);
+
+                    // Swap blank tile
+                    newBoard[current.x][current.y] =
+                            newBoard[newX][newY];
+
+                    newBoard[newX][newY] = 0;
+
+                    pq.add(new PuzzleNode(
+                            newBoard,
+                            newX,
+                            newY));
+                }
+            }
+        }
+
+        System.out.println("No Solution Found.");
+    }
+
+    static boolean isGoal(int[][] board)
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                if (board[i][j] != goal[i][j])
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    static boolean isValid(int x, int y)
+    {
+        return (x >= 0 &&
+                x < 3 &&
+                y >= 0 &&
+                y < 3);
+    }
+
+    static int[][] copyBoard(int[][] board)
+    {
+        int[][] newBoard = new int[3][3];
+
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                newBoard[i][j] = board[i][j];
+            }
+        }
+
+        return newBoard;
+    }
+
+    static String matrixToString(int[][] board)
+    {
+        StringBuilder sb = new StringBuilder();
+
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                sb.append(board[i][j]);
+            }
+        }
+
+        return sb.toString();
+    }
+
+    static void printBoard(int[][] board)
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                System.out.print(board[i][j] + " ");
+            }
+
+            System.out.println();
+        }
+
+        System.out.println();
+    }
+}
+Sample Input
+Enter initial state of puzzle:
+1 2 3
+4 0 6
+7 5 8
+________________________________________
+Sample Output
+Heuristic Value: 2
+1 2 3
+4 0 6
+7 5 8
+
+Heuristic Value: 1
+1 2 3
+4 5 6
+7 0 8
+
+Heuristic Value: 0
+1 2 3
+4 5 6
+7 8 0
+
+Goal State Reached!
+
+18.	Implement Best First Search to solve the shortest route-finding problem.
+
+import java.util.*;
+
+class Edge
+{
+    String destination;
+    int heuristic;
+
+    Edge(String destination, int heuristic)
+    {
+        this.destination = destination;
+        this.heuristic = heuristic;
+    }
+}
+
+class Node
+{
+    String city;
+    int heuristic;
+
+    Node(String city, int heuristic)
+    {
+        this.city = city;
+        this.heuristic = heuristic;
+    }
+}
+
+public class BestFirstSearchRoute
+{
+    static Map<String, List<Edge>> graph =
+            new HashMap<>();
+
+    public static void main(String[] args)
+    {
+        Scanner sc = new Scanner(System.in);
+
+        // Graph Creation
+        addEdge("A", "B", 4);
+        addEdge("A", "C", 3);
+        addEdge("B", "D", 2);
+        addEdge("B", "E", 6);
+        addEdge("C", "F", 5);
+        addEdge("D", "G", 0);
+        addEdge("E", "G", 0);
+        addEdge("F", "G", 0);
+
+        System.out.print("Enter start city: ");
+        String start = sc.next();
+
+        System.out.print("Enter goal city: ");
+        String goal = sc.next();
+
+        bestFirstSearch(start, goal);
+
+        sc.close();
+    }
+
+    static void addEdge(String source,
+                        String destination,
+                        int heuristic)
+    {
+        graph.putIfAbsent(source,
+                new ArrayList<>());
+
+        graph.get(source).add(
+                new Edge(destination,
+                        heuristic));
+    }
+
+    static void bestFirstSearch(String start,
+                                String goal)
+    {
+        PriorityQueue<Node> pq =
+                new PriorityQueue<>(
+                        Comparator.comparingInt(
+                                a -> a.heuristic));
+
+        Set<String> visited =
+                new HashSet<>();
+
+        pq.add(new Node(start, 0));
+
+        while (!pq.isEmpty())
+        {
+            Node current = pq.poll();
+
+            if (visited.contains(current.city))
+            {
+                continue;
+            }
+
+            visited.add(current.city);
+
+            System.out.println(
+                    "Visited City: "
+                    + current.city);
+
+            if (current.city.equals(goal))
+            {
+                System.out.println(
+                        "\nGoal City Reached!");
+                return;
+            }
+
+            List<Edge> neighbors =
+                    graph.get(current.city);
+
+            if (neighbors != null)
+            {
+                for (Edge edge : neighbors)
+                {
+                    if (!visited.contains(
+                            edge.destination))
+                    {
+                        pq.add(new Node(
+                                edge.destination,
+                                edge.heuristic));
+                    }
+                }
+            }
+        }
+
+        System.out.println("No Route Found.");
+    }
+}
+Sample Input
+Enter start city: A
+Enter goal city: G
+________________________________________
+Sample Output
+Visited City: A
+Visited City: C
+Visited City: B
+Visited City: D
+Visited City: G
+
+Goal City Reached!
+
+19.	Implement A* Search to solve 8-Puzzle problem.
+
+import java.util.*;
+
+class AStarPuzzleNode
+{
+    int[][] board;
+    int x, y;
+    int g;
+    int h;
+    int f;
+
+    AStarPuzzleNode(int[][] board,
+                    int x,
+                    int y,
+                    int g)
+    {
+        this.board = new int[3][3];
+
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                this.board[i][j] = board[i][j];
+            }
+        }
+
+        this.x = x;
+        this.y = y;
+        this.g = g;
+
+        this.h = calculateHeuristic();
+
+        this.f = this.g + this.h;
+    }
+
+    int calculateHeuristic()
+    {
+        int count = 0;
+
+        int[][] goal =
+        {
+            {1, 2, 3},
+            {4, 5, 6},
+            {7, 8, 0}
+        };
+
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                if (board[i][j] != 0 &&
+                        board[i][j] != goal[i][j])
+                {
+                    count++;
+                }
+            }
+        }
+
+        return count;
+    }
+}
+
+public class AStarSearch8Puzzle
+{
+    static int[][] goal =
+    {
+        {1, 2, 3},
+        {4, 5, 6},
+        {7, 8, 0}
+    };
+
+    static int[] rowMove = {-1, 1, 0, 0};
+    static int[] colMove = {0, 0, -1, 1};
+
+    public static void main(String[] args)
+    {
+        Scanner sc = new Scanner(System.in);
+
+        int[][] initial = new int[3][3];
+
+        int blankX = 0;
+        int blankY = 0;
+
+        System.out.println("Enter initial state of puzzle:");
+
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                initial[i][j] = sc.nextInt();
+
+                if (initial[i][j] == 0)
+                {
+                    blankX = i;
+                    blankY = j;
+                }
+            }
+        }
+
+        aStarSearch(initial, blankX, blankY);
+
+        sc.close();
+    }
+
+    static void aStarSearch(int[][] initial,
+                            int x,
+                            int y)
+    {
+        PriorityQueue<AStarPuzzleNode> pq =
+                new PriorityQueue<>(
+                        Comparator.comparingInt(
+                                a -> a.f));
+
+        Set<String> visited =
+                new HashSet<>();
+
+        pq.add(new AStarPuzzleNode(
+                initial,
+                x,
+                y,
+                0));
+
+        while (!pq.isEmpty())
+        {
+            AStarPuzzleNode current = pq.poll();
+
+            String key =
+                    matrixToString(current.board);
+
+            if (visited.contains(key))
+            {
+                continue;
+            }
+
+            visited.add(key);
+
+            System.out.println(
+                    "f(n) = " + current.f +
+                    "  g(n) = " + current.g +
+                    "  h(n) = " + current.h);
+
+            printBoard(current.board);
+
+            if (isGoal(current.board))
+            {
+                System.out.println(
+                        "Goal State Reached!");
+
+                return;
+            }
+
+            for (int i = 0; i < 4; i++)
+            {
+                int newX = current.x + rowMove[i];
+                int newY = current.y + colMove[i];
+
+                if (isValid(newX, newY))
+                {
+                    int[][] newBoard =
+                            copyBoard(current.board);
+
+                    // Swap blank tile
+                    newBoard[current.x][current.y] =
+                            newBoard[newX][newY];
+
+                    newBoard[newX][newY] = 0;
+
+                    pq.add(new AStarPuzzleNode(
+                            newBoard,
+                            newX,
+                            newY,
+                            current.g + 1));
+                }
+            }
+        }
+
+        System.out.println("No Solution Found.");
+    }
+
+    static boolean isGoal(int[][] board)
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                if (board[i][j] != goal[i][j])
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    static boolean isValid(int x, int y)
+    {
+        return (x >= 0 &&
+                x < 3 &&
+                y >= 0 &&
+                y < 3);
+    }
+
+    static int[][] copyBoard(int[][] board)
+    {
+        int[][] newBoard = new int[3][3];
+
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                newBoard[i][j] = board[i][j];
+            }
+        }
+
+        return newBoard;
+    }
+
+    static String matrixToString(int[][] board)
+    {
+        StringBuilder sb = new StringBuilder();
+
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                sb.append(board[i][j]);
+            }
+        }
+
+        return sb.toString();
+    }
+
+    static void printBoard(int[][] board)
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                System.out.print(board[i][j] + " ");
+            }
+
+            System.out.println();
+        }
+
+        System.out.println();
+    }
+}
+
+Sample Input
+Enter initial state of puzzle:
+1 2 3
+4 0 6
+7 5 8
+________________________________________
+Sample Output
+f(n) = 2  g(n) = 0  h(n) = 2
+1 2 3
+4 0 6
+7 5 8
+
+f(n) = 2  g(n) = 1  h(n) = 1
+1 2 3
+4 5 6
+7 0 8
+
+f(n) = 2  g(n) = 2  h(n) = 0
+1 2 3
+4 5 6
+7 8 0
+
+Goal State Reached!
+
+20.	Implement A* Search to solve the shortest route-finding problem
+import java.util.*;
+
+class RouteEdge
+{
+    String destination;
+    int cost;
+    int heuristic;
+
+    RouteEdge(String destination,
+              int cost,
+              int heuristic)
+    {
+        this.destination = destination;
+        this.cost = cost;
+        this.heuristic = heuristic;
+    }
+}
+
+class AStarRouteNode
+{
+    String city;
+    int g;
+    int h;
+    int f;
+
+    AStarRouteNode(String city,
+                   int g,
+                   int h)
+    {
+        this.city = city;
+        this.g = g;
+        this.h = h;
+        this.f = g + h;
+    }
+}
+
+public class AStarSearchRoute
+{
+    static Map<String, List<RouteEdge>> graph =
+            new HashMap<>();
+
+    public static void main(String[] args)
+    {
+        Scanner sc = new Scanner(System.in);
+
+        // Graph Creation
+        addEdge("A", "B", 1, 4);
+        addEdge("A", "C", 2, 3);
+        addEdge("B", "D", 5, 2);
+        addEdge("B", "E", 12, 6);
+        addEdge("C", "F", 2, 5);
+        addEdge("D", "G", 3, 0);
+        addEdge("E", "G", 2, 0);
+        addEdge("F", "G", 4, 0);
+
+        System.out.print("Enter start city: ");
+        String start = sc.next();
+
+        System.out.print("Enter goal city: ");
+        String goal = sc.next();
+
+        aStarSearch(start, goal);
+
+        sc.close();
+    }
+
+    static void addEdge(String source,
+                        String destination,
+                        int cost,
+                        int heuristic)
+    {
+        graph.putIfAbsent(source,
+                new ArrayList<>());
+
+        graph.get(source).add(
+                new RouteEdge(destination,
+                        cost,
+                        heuristic));
+    }
+
+    static void aStarSearch(String start,
+                            String goal)
+    {
+        PriorityQueue<AStarRouteNode> pq =
+                new PriorityQueue<>(
+                        Comparator.comparingInt(
+                                a -> a.f));
+
+        Set<String> visited =
+                new HashSet<>();
+
+        pq.add(new AStarRouteNode(start,
+                0,
+                0));
+
+        while (!pq.isEmpty())
+        {
+            AStarRouteNode current = pq.poll();
+
+            if (visited.contains(current.city))
+            {
+                continue;
+            }
+
+            visited.add(current.city);
+
+            System.out.println(
+                    "Visited City: "
+                    + current.city
+                    + "  f(n)="
+                    + current.f);
+
+            if (current.city.equals(goal))
+            {
+                System.out.println(
+                        "\nGoal City Reached!");
+
+                return;
+            }
+
+            List<RouteEdge> neighbors =
+                    graph.get(current.city);
+
+            if (neighbors != null)
+            {
+                for (RouteEdge edge : neighbors)
+                {
+                    if (!visited.contains(
+                            edge.destination))
+                    {
+                        int newG =
+                                current.g + edge.cost;
+
+                        pq.add(
+                                new AStarRouteNode(
+                                        edge.destination,
+                                        newG,
+                                        edge.heuristic));
+                    }
+                }
+            }
+        }
+
+        System.out.println("No Route Found.");
+    }
+}
+
+Sample Input
+Enter start city: A
+Enter goal city: G
+________________________________________
+Sample Output
+Visited City: A  f(n)=0
+Visited City: C  f(n)=5
+Visited City: F  f(n)=9
+Visited City: B  f(n)=5
+Visited City: D  f(n)=8
+Visited City: G  f(n)=8
+
+Goal City Reached!
+
+21. Implement an algorithm to solve 8-Queens Constraint satisfaction problem.
+
+import java.util.*;
+
+public class EightQueensCSP
+{
+    static int N;
+
+    public static void main(String[] args)
+    {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter number of queens: ");
+        N = sc.nextInt();
+
+        int[] board = new int[N];
+
+        Arrays.fill(board, -1);
+
+        boolean found = solve(board, 0);
+
+        if (!found)
+        {
+            System.out.println("No Solution Found.");
+        }
+
+        sc.close();
+    }
+
+    static boolean solve(int[] board, int row)
+    {
+        if (row == N)
+        {
+            System.out.println("\nSolution Found:\n");
+
+            printBoard(board);
+
+            return true;
+        }
+
+        for (int col = 0; col < N; col++)
+        {
+            if (isSafe(board, row, col))
+            {
+                board[row] = col;
+
+                if (solve(board, row + 1))
+                {
+                    return true;
+                }
+
+                // Backtracking
+                board[row] = -1;
+            }
+        }
+
+        return false;
+    }
+
+    static boolean isSafe(int[] board,
+                          int row,
+                          int col)
+    {
+        for (int i = 0; i < row; i++)
+        {
+            int placedCol = board[i];
+
+            // Same column
+            if (placedCol == col)
+            {
+                return false;
+            }
+
+            // Same diagonal
+            if (Math.abs(placedCol - col)
+                    == Math.abs(i - row))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    static void printBoard(int[] board)
+    {
+        for (int i = 0; i < N; i++)
+        {
+            for (int j = 0; j < N; j++)
+            {
+                if (board[i] == j)
+                {
+                    System.out.print("Q ");
+                }
+                else
+                {
+                    System.out.print(". ");
+                }
+            }
+
+            System.out.println();
+        }
+    }
+}
+
+Sample Input
+Enter number of queens: 8
+________________________________________
+Sample Output
+Solution Found:
+
+Q . . . . . . .
+. . . . Q . . .
+. . . . . . . Q
+. . . . . Q . .
+. . Q . . . . .
+. . . . . . Q .
+. Q . . . . . .
+. . . Q . . . .
+
+
+22.	Implement	an	algorithm	to	solve	any	Cryptarithmetic	Constraint satisfaction problem.
+
+import java.util.*;
+
+public class CryptarithmeticCSP
+{
+    static String word1, word2, result;
+
+    static Set<Character> letters =
+            new LinkedHashSet<>();
+
+    static Map<Character, Integer> assigned =
+            new HashMap<>();
+
+    static boolean[] used =
+            new boolean[10];
+
+    public static void main(String[] args)
+    {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter first word: ");
+        word1 = sc.next().toUpperCase();
+
+        System.out.print("Enter second word: ");
+        word2 = sc.next().toUpperCase();
+
+        System.out.print("Enter result word: ");
+        result = sc.next().toUpperCase();
+
+        // Collect unique letters
+        for (char c :
+                (word1 + word2 + result).toCharArray())
+        {
+            letters.add(c);
+        }
+
+        if (letters.size() > 10)
+        {
+            System.out.println(
+                    "Too many unique letters.");
+            return;
+        }
+
+        System.out.println(
+                "\nSolving: "
+                + word1
+                + " + "
+                + word2
+                + " = "
+                + result);
+
+        List<Character> letterList =
+                new ArrayList<>(letters);
+
+        boolean found =
+                solve(letterList, 0);
+
+        if (!found)
+        {
+            System.out.println(
+                    "No Solution Found.");
+        }
+
+        sc.close();
+    }
+
+    static boolean solve(List<Character> letterList,
+                         int index)
+    {
+        if (index == letterList.size())
+        {
+            if (isValid())
+            {
+                System.out.println(
+                        "\nSolution Found:\n");
+
+                for (Map.Entry<Character,
+                        Integer> entry
+                        : assigned.entrySet())
+                {
+                    System.out.println(
+                            entry.getKey()
+                            + " = "
+                            + entry.getValue());
+                }
+
+                printEquation();
+
+                return true;
+            }
+
+            return false;
+        }
+
+        char ch = letterList.get(index);
+
+        for (int digit = 0; digit <= 9; digit++)
+        {
+            if (used[digit])
+            {
+                continue;
+            }
+
+            // Leading digit cannot be 0
+            if (digit == 0 &&
+                    isLeadingCharacter(ch))
+            {
+                continue;
+            }
+
+            assigned.put(ch, digit);
+
+            used[digit] = true;
+
+            if (solve(letterList,
+                    index + 1))
+            {
+                return true;
+            }
+
+            // Backtracking
+            assigned.remove(ch);
+
+            used[digit] = false;
+        }
+
+        return false;
+    }
+
+    static boolean isLeadingCharacter(char ch)
+    {
+        return (word1.charAt(0) == ch
+                || word2.charAt(0) == ch
+                || result.charAt(0) == ch);
+    }
+
+    static boolean isValid()
+    {
+        int num1 = getValue(word1);
+
+        int num2 = getValue(word2);
+
+        int num3 = getValue(result);
+
+        return (num1 + num2 == num3);
+    }
+
+    static int getValue(String word)
+    {
+        int number = 0;
+
+        for (char c : word.toCharArray())
+        {
+            number =
+                    number * 10
+                    + assigned.get(c);
+        }
+
+        return number;
+    }
+
+    static void printEquation()
+    {
+        int num1 = getValue(word1);
+
+        int num2 = getValue(word2);
+
+        int num3 = getValue(result);
+
+        System.out.println(
+                "\n"
+                + num1
+                + " + "
+                + num2
+                + " = "
+                + num3);
+    }
+}
+
+Sample Input
+Enter first word: SEND
+Enter second word: MORE
+Enter result word: MONEY
+________________________________________
+Sample Output
+Solving: SEND + MORE = MONEY
+
+Solution Found:
+
+R = 8
+S = 9
+D = 7
+E = 5
+Y = 2
+M = 1
+N = 6
+O = 0
+
+9567 + 1085 = 10652
+
+23.	Implement an algorithm to solve any Graph Colouring Constraint satisfaction problem.
+import java.util.*;
+
+public class GraphColoringCSP
+{
+    static int vertices;
+    static int colors;
+
+    static int[][] graph;
+    static int[] colorArray;
+
+    public static void main(String[] args)
+    {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter number of vertices: ");
+        vertices = sc.nextInt();
+
+        graph = new int[vertices][vertices];
+
+        System.out.print("Enter number of colors: ");
+        colors = sc.nextInt();
+
+        System.out.println(
+                "Enter adjacency matrix:");
+
+        for (int i = 0; i < vertices; i++)
+        {
+            for (int j = 0; j < vertices; j++)
+            {
+                graph[i][j] = sc.nextInt();
+            }
+        }
+
+        colorArray = new int[vertices];
+
+        boolean found = solve(0);
+
+        if (!found)
+        {
+            System.out.println(
+                    "No Solution Found.");
+        }
+
+        sc.close();
+    }
+
+    static boolean solve(int vertex)
+    {
+        if (vertex == vertices)
+        {
+            printSolution();
+
+            return true;
+        }
+
+        for (int c = 1; c <= colors; c++)
+        {
+            if (isSafe(vertex, c))
+            {
+                colorArray[vertex] = c;
+
+                if (solve(vertex + 1))
+                {
+                    return true;
+                }
+
+                // Backtracking
+                colorArray[vertex] = 0;
+            }
+        }
+
+        return false;
+    }
+
+    static boolean isSafe(int vertex,
+                          int color)
+    {
+        for (int i = 0; i < vertices; i++)
+        {
+            if (graph[vertex][i] == 1
+                    && colorArray[i] == color)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    static void printSolution()
+    {
+        System.out.println(
+                "\nSolution Found:\n");
+
+        for (int i = 0; i < vertices; i++)
+        {
+            System.out.println(
+                    "Vertex "
+                    + i
+                    + " ---> Color "
+                    + colorArray[i]);
+        }
+    }
+}
+Sample Input
+Enter number of vertices: 4
+Enter number of colors: 3
+
+Enter adjacency matrix:
+0 1 1 1
+1 0 1 0
+1 1 0 1
+1 0 1 0
+________________________________________
+Sample Output
+Solution Found:
+
+Vertex 0 ---> Color 1
+Vertex 1 ---> Color 2
+Vertex 2 ---> Color 3
+Vertex 3 ---> Color 2
+
+24.	Implement predicate logic using PROLOG for Family Tree.
+
+% Facts
+
+male(john).
+male(paul).
+male(mike).
+
+female(mary).
+female(lisa).
+female(anna).
+
+parent(john, paul).
+parent(mary, paul).
+
+parent(john, lisa).
+parent(mary, lisa).
+
+parent(paul, mike).
+parent(anna, mike).
+
+% Rules
+
+father(X, Y) :-
+    male(X),
+    parent(X, Y).
+
+mother(X, Y) :-
+    female(X),
+    parent(X, Y).
+
+brother(X, Y) :-
+    male(X),
+    parent(Z, X),
+    parent(Z, Y),
+    X \= Y.
+
+sister(X, Y) :-
+    female(X),
+    parent(Z, X),
+    parent(Z, Y),
+    X \= Y.
+
+grandparent(X, Y) :-
+    parent(X, Z),
+    parent(Z, Y).
+________________________________________
+Sample Queries and Output
+1. Find Father
+Query
+father(john, paul).
+Output
+true.
+________________________________________
+2. Find Mother
+Query
+mother(mary, lisa).
+Output
+true.
+________________________________________
+3. Find Brother
+Query
+brother(paul, lisa).
+Output
+true.
+________________________________________
+4. Find Sister
+Query
+sister(lisa, paul).
+Output
+true.
+________________________________________
+5. Find Grandparent
+Query
+grandparent(john, mike).
+Output
+true.
+ 
+
+25.	Implement predicate logic using PROLOG for Bird classification.
+
+% Facts
+
+bird(parrot).
+bird(peacock).
+bird(penguin).
+bird(sparrow).
+
+can_fly(parrot).
+can_fly(peacock).
+can_fly(sparrow).
+
+cannot_fly(penguin).
+
+color(parrot, green).
+color(peacock, blue).
+color(penguin, black_white).
+color(sparrow, brown).
+
+% Rules
+
+flying_bird(X) :-
+    bird(X),
+    can_fly(X).
+
+non_flying_bird(X) :-
+    bird(X),
+    cannot_fly(X).
+
+green_bird(X) :-
+    color(X, green).
+
+water_bird(X) :-
+    X = penguin.
+
+Sample Queries and Output
+1. Check Flying Bird
+Query
+flying_bird(parrot).
+Output
+true.
+________________________________________
+2. Check Non-Flying Bird
+Query
+non_flying_bird(penguin).
+Output
+true.
+________________________________________
+3. Find Green Bird
+Query
+green_bird(parrot).
+Output
+true.
+________________________________________
+4. Find Water Bird
+Query
+water_bird(penguin).
+Output
+true.
+________________________________________
+5. Find Bird Color
+Query
+color(peacock, X).
+Output
+X = blue.
+
+26.	Implement predicate logic using PROLOG for Vehicle Classification.
+
+% Facts
+
+vehicle(car).
+vehicle(bus).
+vehicle(bike).
+vehicle(truck).
+
+wheels(car, 4).
+wheels(bus, 6).
+wheels(bike, 2).
+wheels(truck, 8).
+
+fuel(car, petrol).
+fuel(bus, diesel).
+fuel(bike, petrol).
+fuel(truck, diesel).
+
+type(car, private).
+type(bus, public).
+type(bike, private).
+type(truck, transport).
+
+% Rules
+
+two_wheeler(X) :-
+    wheels(X, 2).
+
+four_wheeler(X) :-
+    wheels(X, 4).
+
+heavy_vehicle(X) :-
+    wheels(X, N),
+    N > 4.
+
+diesel_vehicle(X) :-
+    fuel(X, diesel).
+
+private_vehicle(X) :-
+    type(X, private).
+
+
+Sample Queries and Output
+1. Check Two Wheeler
+Query
+two_wheeler(bike).
+Output
+true.
+________________________________________
+2. Check Four Wheeler
+Query
+four_wheeler(car).
+Output
+true.
+________________________________________
+3. Check Heavy Vehicle
+Query
+heavy_vehicle(bus).
+Output
+true.
+________________________________________
+4. Check Diesel Vehicle
+Query
+diesel_vehicle(truck).
+Output
+true.
+________________________________________
+5. Check Private Vehicle
+Query
+private_vehicle(car).
+Output
+true.
+
+
+27.	Implement 	predicate	logic	using	PROLOG	for	Vegetable/Fruit Classification.
+
+
+% Facts
+
+fruit(apple).
+fruit(mango).
+fruit(banana).
+fruit(grapes).
+
+vegetable(carrot).
+vegetable(potato).
+vegetable(onion).
+vegetable(cabbage).
+
+color(apple, red).
+color(mango, yellow).
+color(banana, yellow).
+color(grapes, green).
+
+color(carrot, orange).
+color(potato, brown).
+color(onion, white).
+color(cabbage, green).
+
+% Rules
+
+yellow_fruit(X) :-
+    fruit(X),
+    color(X, yellow).
+
+green_food(X) :-
+    color(X, green).
+
+root_vegetable(X) :-
+    vegetable(X),
+    (X = carrot ; X = potato ; X = onion).
+
+leafy_vegetable(X) :-
+    X = cabbage.
+
+Sample Queries and Output
+1. Check Yellow Fruit
+Query
+yellow_fruit(mango).
+Output
+true.
+________________________________________
+2. Check Green Food
+Query
+green_food(grapes).
+Output
+true.
+________________________________________
+3. Check Root Vegetable
+Query
+root_vegetable(carrot).
+Output
+true.
+
+
+28.	Implement an Expert system using PROLOG for Skillset-Job matching.
+
+% Facts
+
+skill(john, java).
+skill(john, python).
+skill(john, sql).
+
+skill(anna, html).
+skill(anna, css).
+skill(anna, javascript).
+
+skill(mike, networking).
+skill(mike, linux).
+skill(mike, cybersecurity).
+
+% Rules for Job Matching
+
+job(X, software_developer) :-
+    skill(X, java),
+    skill(X, python),
+    skill(X, sql).
+
+job(X, web_developer) :-
+    skill(X, html),
+    skill(X, css),
+    skill(X, javascript).
+
+job(X, security_engineer) :-
+    skill(X, networking),
+    skill(X, linux),
+    skill(X, cybersecurity).
+
+Sample Queries and Output
+1. Find Software Developer
+Query
+job(john, software_developer).
+Output
+true.
+________________________________________
+2. Find Web Developer
+Query
+job(anna, web_developer).
+Output
+true.
+________________________________________
+3. Find Security Engineer
+Query
+job(mike, security_engineer).
+
+29.	Implement an Expert system using PROLOG for Animal identification.
+
+% Facts
+
+has_hair(dog).
+has_hair(cat).
+has_feathers(parrot).
+gives_milk(dog).
+gives_milk(cat).
+can_fly(parrot).
+lays_eggs(parrot).
+
+% Rules
+
+mammal(X) :-
+    has_hair(X),
+    gives_milk(X).
+
+bird(X) :-
+    has_feathers(X),
+    lays_eggs(X).
+
+flying_bird(X) :-
+    bird(X),
+    can_fly(X).
+
+pet_animal(X) :-
+    mammal(X).
+
+Sample Queries and Output
+1. Check Mammal
+Query
+mammal(dog).
+Output
+true.
+________________________________________
+2. Check Bird
+Query
+bird(parrot).
+Output
+true.
+
+
+
+30.	Implement an Expert system using PROLOG for Family Tree.
+
+% Facts
+
+male(john).
+male(paul).
+male(mike).
+
+female(mary).
+female(lisa).
+female(anna).
+
+parent(john, paul).
+parent(mary, paul).
+
+parent(john, lisa).
+parent(mary, lisa).
+
+parent(paul, mike).
+parent(anna, mike).
+
+% Rules
+
+father(X, Y) :-
+    male(X),
+    parent(X, Y).
+
+mother(X, Y) :-
+    female(X),
+    parent(X, Y).
+
+brother(X, Y) :-
+    male(X),
+    parent(Z, X),
+    parent(Z, Y),
+    X \= Y.
+
+sister(X, Y) :-
+    female(X),
+    parent(Z, X),
+    parent(Z, Y),
+    X \= Y.
+
+grandparent(X, Y) :-
+    parent(X, Z),
+    parent(Z, Y).
+
+family_member(X) :-
+    male(X).
+
+family_member(X) :-
+    female(X).
+
+
+Sample Queries and Output
+1. Find Father
+Query
+father(john, paul).
+Output
+true.
+________________________________________
+2. Find Mother
+Query
+mother(mary, lisa).
+Output
+true.
+________________________________________
+
+31.	Implement an Expert system using PROLOG for Disease classification
+
+% Facts
+
+symptom(fever).
+symptom(cough).
+symptom(headache).
+symptom(body_pain).
+symptom(sneezing).
+symptom(cold).
+
+% Rules for Disease Classification
+
+disease(flu) :-
+    symptom(fever),
+    symptom(cough),
+    symptom(body_pain).
+
+disease(common_cold) :-
+    symptom(cough),
+    symptom(sneezing),
+    symptom(cold).
+
+disease(migraine) :-
+    symptom(headache).
+
+% Expert Advice
+
+advice(flu, 'Take rest and drink plenty of fluids.').
+
+advice(common_cold,
+       'Use warm water and take proper rest.').
+
+advice(migraine,
+       'Avoid stress and consult a doctor if severe.').
+
+Sample Queries and Output
+1. Identify Flu
+Query
+disease(flu).
+Output
+true.
+________________________________________
+2. Identify Common Cold
+Query
+disease(common_cold).
+Output
+true.
+
+
+32. Implement an Expert system using PROLOG for Sentiment Analysis.
+
+% Facts
+
+positive(good).
+positive(excellent).
+positive(happy).
+positive(amazing).
+positive(nice).
+
+negative(bad).
+negative(terrible).
+negative(sad).
+negative(poor).
+negative(worst).
+
+% Rules
+
+sentiment(X, positive) :-
+    positive(X).
+
+sentiment(X, negative) :-
+    negative(X).
+
+sentiment(X, neutral) :-
+    \+ positive(X),
+    \+ negative(X).
+
+Sample Queries and Output
+1. Check Positive Sentiment
+Query
+sentiment(good, X).
+Output
+X = positive.
+________________________________________
+2. Check Negative Sentiment
+Query
+sentiment(bad, X).
+Output
+X = negative.
+
+
